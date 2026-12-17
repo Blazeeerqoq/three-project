@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Армрестлеры — зимний сезон</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f5f7ff;
+      --muted: #bac8e5;
+      --panel: rgba(9, 18, 44, .91);
+      --line: rgba(190, 218, 255, .25);
+      --accent: #74e8ff;
+      --gold: #ffdc78;
+      --green: #89f0b1;
+      --red: #ff9baf;
+      --bg1: #050817;
+      --bg2: #171332;
+    }
+
+    body[data-theme="day"] {
+      color-scheme: light;
+      --text: #17223b;
+      --muted: #52617b;
+      --panel: rgba(255, 255, 255, .93);
+      --line: rgba(36, 65, 115, .2);
+      --accent: #087eaa;
+      --gold: #986400;
+      --green: #197b43;
+      --red: #b32435;
+      --bg1: #c9eaff;
+      --bg2: #fff0d6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(74, 111, 219, .26), transparent 48%),
+        radial-gradient(ellipse at 10% 45%, rgba(124, 45, 160, .16), transparent 40%),
+        linear-gradient(145deg, var(--bg1), var(--bg2));
+    }
+
+    button, input, select { font: inherit; }
+
+    button {
+      padding: 10px 14px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      cursor: pointer;
+      transition: border-color .18s, transform .18s;
+    }
+
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    input, select {
+      width: 100%;
+      padding: 11px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+
+    label { display: block; margin: 12px 0 6px; }
+    h1, h2, h3, p { line-height: 1.45; }
+    h1 { margin: 5px 0; font-size: clamp(36px, 7vw, 64px); line-height: 1; }
+    h2 { margin: 0 0 10px; }
+    h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: min(1000px, calc(100% - 120px));
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 48px 0 18px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .header-actions, nav, .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav { margin: 12px 0 18px; }
+
+    .panel {
+      padding: clamp(18px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 18px 55px rgba(0, 0, 0, .2);
+      backdrop-filter: blur(8px);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .tab.active { color: var(--accent); border-color: var(--accent); }
+
+    .view-title {
+      text-align: center;
+      animation: title-arrive .65s ease-out both;
+    }
+
+    @keyframes title-arrive {
+      from { opacity: .65; transform: translateX(-34px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, #147ab3, #633bac);
+    }
+
+    .gold {
+      color: #332400;
+      background: linear-gradient(135deg, #ffe17e, #ffad55);
+      border: 0;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 130px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .04);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--gold);
+      font-size: 24px;
+    }
+
+    .leaderboard { margin: 0; padding-left: 22px; }
+    .leaderboard li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+
+    .exercise { flex: 1; min-width: 145px; text-align: left; }
+    .exercise strong { display: block; margin-bottom: 5px; }
+
+    .calendar-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 21px 0 12px;
+    }
+
+    .calendar-heading h3 {
+      margin: 0;
+      text-align: center;
+      text-transform: capitalize;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .weekday {
+      padding: 6px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .day {
+      min-height: 65px;
+      padding: 6px;
+      overflow-wrap: anywhere;
+      text-align: left;
+      vertical-align: top;
+      background: rgba(255, 255, 255, .04);
+    }
+
+    .day.empty { visibility: hidden; }
+    .day.today { border-color: var(--gold); }
+    .day.selected { outline: 2px solid var(--accent); }
+
+    .day small {
+      display: block;
+      margin-top: 5px;
+      color: var(--green);
+      font-size: 10px;
+      line-height: 1.3;
+    }
+
+    .day small.missed { color: var(--red); }
+
+    .editor {
+      margin-top: 16px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .notice {
+      padding: 11px 14px;
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      background: rgba(255, 210, 100, .08);
+    }
+
+    .lift-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    footer {
+      padding: 28px 0 36px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .auth-screen {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: linear-gradient(145deg, var(--bg1), var(--bg2));
+    }
+
+    .auth-card {
+      width: min(440px, 100%);
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .3);
+    }
+
+    .auth-card h1 { font-size: 32px; }
+
+    /* Зимние цветы на заднем плане */
+    .winter-flowers {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .winter-flowers span {
+      position: absolute;
+      opacity: .16;
+      font-size: clamp(38px, 7vw, 82px);
+      filter: drop-shadow(0 0 12px rgba(190, 230, 255, .4));
+    }
+
+    .winter-flowers span:nth-child(1) { top: 16%; left: 9%; }
+    .winter-flowers span:nth-child(2) { top: 32%; right: 11%; font-size: 62px; }
+    .winter-flowers span:nth-child(3) { top: 66%; left: 13%; font-size: 55px; }
+    .winter-flowers span:nth-child(4) { top: 78%; right: 16%; }
+    .winter-flowers span:nth-child(5) { top: 46%; left: 48%; font-size: 45px; opacity: .1; }
+    .winter-flowers span:nth-child(6) { top: 12%; right: 35%; font-size: 46px; opacity: .1; }
+
+    /* Боковые украшения: у каждого своя скорость и характер движения */
+    .side-decorations {
+      position: fixed;
+      z-index: 1;
+      top: 15px;
+      bottom: 15px;
+      width: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .side-decorations.left { left: 4px; }
+    .side-decorations.right { right: 4px; }
+
+    .side-decorations span {
+      display: inline-block;
+      font-size: clamp(22px, 3vw, 34px);
+      filter: drop-shadow(0 0 9px rgba(255, 220, 120, .45));
+      animation: side-drift var(--duration, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    .side-decorations span:nth-child(1) { --duration: 2.1s; --delay: -.3s; }
+    .side-decorations span:nth-child(2) { --duration: 3.4s; --delay: -.9s; }
+    .side-decorations span:nth-child(3) { --duration: 2.7s; --delay: -.2s; }
+    .side-decorations span:nth-child(4) { --duration: 4.1s; --delay: -1.5s; }
+    .side-decorations span:nth-child(5) { --duration: 2.4s; --delay: -.7s; }
+    .side-decorations span:nth-child(6) { --duration: 3.7s; --delay: -1.1s; }
+
+    .side-decorations.left span:nth-child(odd) { animation-name: side-sway; }
+    .side-decorations.right span:nth-child(even) { animation-name: side-sway; }
+
+    @keyframes side-drift {
+      from { transform: translate(0, -7px) rotate(-8deg) scale(.95); }
+      to { transform: translate(5px, 9px) rotate(10deg) scale(1.06); }
+    }
+
+    @keyframes side-sway {
+      from { transform: translate(4px, 6px) rotate(9deg) scale(1.02); }
+      to { transform: translate(-5px, -8px) rotate(-12deg) scale(.94); }
+    }
+
+    /* Падающие снежинки и подарки */
+    .falling-decor {
+      position: fixed;
+      z-index: 1;
+      top: -40px;
+      pointer-events: none;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    .snowflake { color: white; opacity: .7; }
+    .flying-gift { font-size: 22px; opacity: .6; }
+
+    @keyframes fall {
+      from { transform: translate3d(0, -40px, 0) rotate(0); }
+      to { transform: translate3d(35px, 110vh, 0) rotate(250deg); }
+    }
+
+    /* Снежинки появляются у курсора и быстро растворяются */
+    .cursor-snow {
+      position: fixed;
+      z-index: 8;
+      pointer-events: none;
+      user-select: none;
+      color: white;
+      font-size: var(--size, 14px);
+      line-height: 1;
+      text-shadow: 0 0 8px rgba(190, 235, 255, .9);
+      animation: cursor-snow-fall 1.35s ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes cursor-snow-fall {
+      0% { opacity: .95; transform: translate(-50%, -50%) scale(.7) rotate(0); }
+      30% { opacity: .9; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--drift)), 38px) scale(1.2) rotate(100deg);
+      }
+    }
+
+    /* Гирлянда */
+    .garland {
+      position: fixed;
+      z-index: 4;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 7px 3% 0;
+      border-top: 3px solid rgba(40, 55, 40, .8);
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--bulb);
+      box-shadow: 0 0 12px var(--bulb);
+      animation: blink 1.3s infinite alternate;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes blink {
+      from { opacity: .35; }
+      to { opacity: 1; filter: brightness(1.5); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 82px); }
+      header { align-items: flex-start; flex-direction: column; padding-top: 45px; }
+      .grid, .lift-grid { grid-template-columns: 1fr; }
+      .calendar { gap: 3px; }
+      .day { min-height: 55px; padding: 5px; font-size: 12px; }
+      .day small { font-size: 9px; }
+      .side-decorations { width: 32px; }
+      .side-decorations.left { left: 0; }
+      .side-decorations.right { right: 0; }
+      .side-decorations span { font-size: 21px; }
+    }
+  </style>
+</head>
+
+<body data-theme="night">
+  <div class="winter-flowers" aria-hidden="true">
+    <span>❄️🌼</span>
+    <span>🌸❄️</span>
+    <span>🌼</span>
+    <span>❄️🌸</span>
+    <span>✿</span>
+    <span>❄️</span>
+  </div>
+
+  <div class="side-decorations left" aria-hidden="true">
+    <span>🎄</span><span>🎁</span><span>❄️</span>
+    <span>🔔</span><span>⭐️</span><span>🧦</span>
+  </div>
+
+  <div class="side-decorations right" aria-hidden="true">
+    <span>🎅</span><span>❄️</span><span>🎁</span>
+    <span>🕯️</span><span>✨</span><span>🎄</span>
+  </div>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+  <div id="fallingDecor" aria-hidden="true"></div>
+  <div id="cursorSnowContainer" aria-hidden="true"></div>
+
+  <section id="authScreen" class="auth-screen">
+    <form id="authForm" class="auth-card">
+      <div class="eyebrow">❄️ Зимний сезон • армрестлинг ❄️</div>
+      <h1 id="authTitle">Регистрация</h1>
+      <p id="authDescription" class="muted">Создай аккаунт для этого браузера.</p>
+
+      <label for="username">Имя пользователя</label>
+      <input id="username" maxlength="24" autocomplete="username" required>
+
+      <label for="password">Пароль</label>
+      <input id="password" type="password" minlength="8" autocomplete="new-password" required>
+
+      <div id="confirmField">
+        <label for="confirmPassword">Повтори пароль</label>
+        <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password">
+      </div>
+
+      <button class="primary" id="authSubmit" type="submit">Создать аккаунт</button>
+      <button id="switchAuth" type="button">Уже есть аккаунт? Войти</button>
+      <p id="authMessage" class="muted" aria-live="polite"></p>
+      <p class="muted">Аккаунт и прогресс хранятся локально в этом браузере.</p>
+    </form>
+  </section>
+
+  <div id="app" class="hidden">
+    <div class="wrap">
+      <header>
+        <div>
+          <div class="eyebrow">❄️ Сила • дисциплина • зимний сезон ❄️</div>
+          <h1>Армрестлеры</h1>
+          <p class="muted">Тренируйся, отмечай прогресс и держи свой ритм.</p>
+        </div>
+
+        <div class="header-actions">
+          <button id="themeButton" type="button">☀️ День</button>
+          <button id="windButton" type="button">🌬 Ветер: выкл.</button>
+          <button id="logoutButton" type="button">Выйти</button>
+        </div>
+      </header>
+
+      <nav aria-label="Разделы сайта">
+        <button class="tab active" data-view="home">Главная</button>
+        <button class="tab" data-view="workouts">Тренировки</button>
+        <button class="tab" data-view="meds">Календарь лекарств</button>
+        <button class="tab" data-view="profile">Профиль</button>
+      </nav>
+
+      <main>
+        <section class="view active" id="home">
+          <div class="panel">
+            <h2 class="view-title">Добро пожаловать, <span id="welcomeName">спортсмен</span> ✨</h2>
+            <p class="muted">Новогодний зал — твой путь к новым рекордам.</p>
+
+            <div class="stats">
+              <div class="stat"><strong id="homeXp">0 XP</strong><span class="muted">опыт</span></div>
+              <div class="stat"><strong id="homeWorkouts">0</strong><span class="muted">тренировок</span></div>
+            </div>
+
+            <div class="grid">
+              <div>
+                <h3>🏆 Армрестлеры — Топ</h3>
+                <ol class="leaderboard">
+                  <li><b>Тимур</b> — 1 место</li>
+                  <li><b>Ваня</b> — 2 место</li>
+                  <li><b>Никита</b> — 3 место</li>
+                </ol>
+              </div>
+              <div>
+                <h3>🎁 Новогодний челлендж</h3>
+                <p class="muted">За тренировку начисляется 20 XP. Регулярность важнее спешки.</p>
+                <button class="gold" data-go="workouts">Перейти к тренировкам →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="workouts">
+          <div class="panel">
+            <h2 class="view-title">Тренировки 💪</h2>
+            <p class="muted">Кнопки «Низ», «Верх» и «Арм» доступны раз в 24 часа.</p>
+
+            <div class="stats">
+              <div class="stat"><strong id="workoutXp">0 XP</strong><span class="muted">опыт</span></div>
+              <div class="stat"><strong id="workoutTotal">0</strong><span class="muted">отметок</span></div>
+            </div>
+
+            <div class="button-row">
+              <button class="exercise primary" data-kind="Низ">
+                <strong>🦵 Низ</strong><span class="muted">Тренировка ног</span>
+              </button>
+              <button class="exercise primary" data-kind="Верх">
+                <strong>🏋️ Верх</strong><span class="muted">Спина и руки</span>
+              </button>
+              <button class="exercise primary" data-kind="Арм">
+                <strong>🤝 Арм</strong><span class="muted">Армрестлинг</span>
+              </button>
+            </div>
+
+            <p id="cooldownText" class="muted"></p>
+
+            <div class="calendar-heading">
+              <button id="workPrev" type="button" aria-label="Предыдущий месяц">←</button>
+              <h3 id="workMonth"></h3>
+              <button id="workNext" type="button" aria-label="Следующий месяц">→</button>
+            </div>
+            <div id="workCalendar" class="calendar"></div>
+          </div>
+        </section>
+
+        <section class="view" id="meds">
+          <div class="panel">
+            <h2 class="view-title">Календарь приёма лекарств 💊</h2>
+            <p class="muted">Личный календарь для записей о приёме лекарств.</p>
+            <p class="notice muted">
+              Это дневник, а не медицинская рекомендация. Принимай лекарства по назначению врача.
+              По вопросам дозы или пропуска свяжись со специалистом.
+            </p>
+
+            <div class="calendar-heading">
+              <button id="medPrev" type="button" aria-label="Предыдущий месяц">←</button>
+              <h3 id="medMonth"></h3>
+              <button id="medNext" type="button" aria-label="Следующий месяц">→</button>
+            </div>
+            <div id="medCalendar" class="calendar"></div>
+
+            <div class="editor">
+              <h3 id="selectedDate">Выбери день в календаре</h3>
+              <p class="muted">Запись за выбранный день можно изменить.</p>
+              <div class="button-row">
+                <button class="primary" id="takenButton" type="button">✅ Принял(а)</button>
+                <button id="missedButton" type="button">⏭️ Пропустил(а)</button>
+                <button id="clearMedButton" type="button">Удалить запись</button>
+              </div>
+
+              <div id="pillControls" class="hidden">
+                <label for="pillCount">Количество таблеток</label>
+                <select id="pillCount">
+                  <option value="1">1 таблетка</option>
+                  <option value="2">2 таблетки</option>
+                  <option value="3">3 таблетки</option>
+                  <option value="4">4 таблетки</option>
+                </select>
+                <button class="gold" id="savePills" type="button">Сохранить приём</button>
+              </div>
+            </div>
+            <p id="medSummary" class="muted"></p>
+          </div>
+        </section>
+
+        <section class="view" id="profile">
+          <div class="panel">
+            <h2 class="view-title">Профиль спортсмена 🏋️</h2>
+            <p class="muted">Запиши свои максимальные веса в килограммах.</p>
+            <form id="profileForm">
+              <div class="lift-grid" id="liftFields"></div>
+              <button class="primary" type="submit">Сохранить результаты</button>
+            </form>
+            <p id="profileMessage" class="muted"></p>
+          </div>
+        </section>
+      </main>
+
+      <footer>Счастливого Нового года и сильных тренировок! ❄️</footer>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = selector => document.querySelector(selector);
+      const $$ = selector => [...document.querySelectorAll(selector)];
+
+      const USERS_KEY = "arm_site_users_v3";
+      const ACTIVE_USER_KEY = "arm_site_active_user_v3";
+      const EXERCISES = [
+        "Луч", "Пронатор", "Бок", "Бицепс",
+        "Натяжка", "Отведение", "Закручивание кисти на блоке"
+      ];
+      const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+      const pad = value => String(value).padStart(2, "0");
+
+      let currentUser = null;
+      let data = null;
+      let registerMode = true;
+      let selectedMedDay = makeDateKey(new Date());
+      let workMonth = new Date();
+      let medMonth = new Date();
+      let lastSnowTime = 0;
+      let snowCount = 0;
+
+      workMonth.setDate(1);
+      medMonth.setDate(1);
+
+      function makeDateKey(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+      }
+
+      function safeRead(key, fallback) {
+        try {
+          const value = localStorage.getItem(key);
+          return value ? JSON.parse(value) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWrite(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch {
+          $("#authMessage").textContent =
+            "Не удалось сохранить данные. Проверь настройки хранилища браузера.";
+          return false;
+        }
+      }
+
+      function getUsers() {
+        return safeRead(USERS_KEY, {});
+      }
+
+      function userDataKey(username) {
+        return "arm_site_data_" + username.toLowerCase();
+      }
+
+      function loadData(username) {
+        return Object.assign({
+          xp: 0,
+          workouts: {},
+          cooldowns: {},
+          meds: {},
+          lifts: {},
+          theme: "night"
+        }, safeRead(userDataKey(username), {}));
+      }
+
+      function saveData() {
+        if (currentUser && data) {
+          safeWrite(userDataKey(currentUser), data);
+        }
+      }
+
+      function bytesToHex(bytes) {
+        return [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+      }
+
+      function hexToBytes(hex) {
+        const bytes = [];
+        for (let i = 0; i < hex.length; i += 2) {
+          bytes.push(parseInt(hex.slice(i, i + 2), 16));
+        }
+        return new Uint8Array(bytes);
+      }
+
+      async function hashPassword(password, salt) {
+        if (window.crypto?.subtle) {
+          const key = await crypto.subtle.importKey(
+            "raw",
+            new TextEncoder().encode(password),
+            "PBKDF2",
+            false,
+            ["deriveBits"]
+          );
+
+          const bits = await crypto.subtle.deriveBits({
+            name: "PBKDF2",
+            salt,
+            iterations: 80000,
+            hash: "SHA-256"
+          }, key, 256);
+
+          return bytesToHex(new Uint8Array(bits));
+        }
+
+        let hash = 2166136261;
+        const value = password + bytesToHex(salt);
+
+        for (let i = 0; i < value.length; i++) {
+          hash ^= value.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        return (hash >>> 0).toString(16);
+      }
+
+      function setAuthMode(register) {
+        registerMode = register;
+        $("#authTitle").textContent = register ? "Регистрация" : "Вход";
+        $("#authDescription").textContent = register
+          ? "Создай аккаунт для этого браузера."
+          : "Введи данные своего аккаунта.";
+        $("#confirmField").classList.toggle("hidden", !register);
+        $("#confirmPassword").required = register;
+        $("#password").autocomplete = register ? "new-password" : "current-password";
+        $("#authSubmit").textContent = register ? "Создать аккаунт" : "Войти";
+        $("#switchAuth").textContent = register
+          ? "Уже есть аккаунт? Войти"
+          : "Нет аккаунта? Зарегистрироваться";
+        $("#authMessage").textContent = "";
+      }
+
+      function openApp(username) {
+        currentUser = username;
+        data = loadData(username);
+        localStorage.setItem(ACTIVE_USER_KEY, username);
+
+        $("#authScreen").classList.add("hidden");
+        $("#app").classList.remove("hidden");
+        $("#welcomeName").textContent = username;
+
+        applyTheme();
+        buildLiftFields();
+        refreshAll();
+      }
+
+      async function submitAuth(event) {
+        event.preventDefault();
+
+        const username = $("#username").value.trim();
+        const password = $("#password").value;
+        const confirmation = $("#confirmPassword").value;
+        const message = $("#authMessage");
+
+        if (username.length < 2) {
+          message.textContent = "Имя должно содержать хотя бы 2 символа.";
+          return;
+        }
+        if (password.length < 8) {
+          message.textContent = "Пароль должен содержать не менее 8 символов.";
+          return;
+        }
+
+        if (registerMode && password !== confirmation) {
+          message.textContent = "Пароли не совпадают.";
+          return;
+        }
+
+        $("#authSubmit").disabled = true;
+
+        try {
+          const allUsers = getUsers();
+          const key = username.toLowerCase();
+
+          if (registerMode) {
+            if (allUsers[key]) {
+              message.textContent = "Это имя уже зарегистрировано в этом браузере.";
+              return;
+            }
+
+            const salt = window.crypto?.getRandomValues
+              ? crypto.getRandomValues(new Uint8Array(16))
+              : Uint8Array.from(
+                  { length: 16 },
+                  () => Math.floor(Math.random() * 256)
+                );
+
+            allUsers[key] = {
+              username,
+              salt: bytesToHex(salt),
+              hash: await hashPassword(password, salt)
+            };
+
+            safeWrite(USERS_KEY, allUsers);
+            openApp(username);
+          } else {
+            const account = allUsers[key];
+
+            if (!account) {
+              message.textContent = "Аккаунт не найден. Проверь имя или зарегистрируйся.";
+              return;
+            }
+
+            const hash = await hashPassword(password, hexToBytes(account.salt));
+
+            if (hash !== account.hash) {
+              message.textContent = "Неверный пароль.";
+              return;
+            }
+
+            openApp(account.username);
+          }
+        } catch (error) {
+          message.textContent = "Ошибка входа: " + (error.message || "обнови страницу.");
+        } finally {
+          $("#authSubmit").disabled = false;
+        }
+      }
+
+      function logout() {
+        saveData();
+        localStorage.removeItem(ACTIVE_USER_KEY);
+        currentUser = null;
+        data = null;
+
+        $("#app").classList.add("hidden");
+        $("#authScreen").classList.remove("hidden");
+        $("#password").value = "";
+        setAuthMode(false);
+      }
+
+      function applyTheme() {
+        document.body.dataset.theme = data?.theme || "night";
+        $("#themeButton").textContent =
+          data?.theme === "day" ? "🌙 Ночь" : "☀️ День";
+      }
+
+      function showView(id) {
+        $$(".view").forEach(view => view.classList.toggle("active", view.id === id));
+        $$(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.view === id));
+
+        const title = $(`#${id} .view-title`);
+        if (title) {
+          title.style.animation = "none";
+          void title.offsetWidth;
+          title.style.animation = "";
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function buildLiftFields() {
+        $("#liftFields").innerHTML = EXERCISES.map((name, index) => `
+          <label>
+            ${name}, кг
+            <input type="number" min="0" max="999" step="0.5"
+              data-lift="${index}" placeholder="Например, 25">
+          </label>
+        `).join("");
+
+        EXERCISES.forEach((_, index) => {
+          $(`[data-lift="${index}"]`).value = data.lifts[index] ?? "";
+        });
+      }
+
+      function refreshStats() {
+        const count = Object.values(data.workouts)
+          .reduce((sum, entries) => sum + entries.length, 0);
+
+        $("#homeXp").textContent = `${data.xp} XP`;
+        $("#workoutXp").textContent = `${data.xp} XP`;
+        $("#homeWorkouts").textContent = count;
+        $("#workoutTotal").textContent = count;
+      }
+
+      function updateCooldowns() {
+        const now = Date.now();
+        const messages = [];
+
+        $$(".exercise").forEach(button => {
+          const until = data.cooldowns[button.dataset.kind] || 0;
+          button.disabled = until > now;
+
+          if (until > now) {
+            const remaining = until - now;
+            const hours = Math.floor(remaining / 3600000);
+            const minutes = Math.ceil((remaining % 3600000) / 60000);
+            messages.push(`${button.dataset.kind}: ${hours} ч ${minutes} мин`);
+          }
+        });
+
+        $("#cooldownText").textContent = messages.length
+          ? `До повторной тренировки: ${messages.join(" · ")}`
+          : "Все кнопки готовы к использованию.";
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      function drawCalendar(element, month, mode) {
+        const year = month.getFullYear();
+        const monthIndex = month.getMonth();
+        const offset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+        const days = new Date(year, monthIndex + 1, 0).getDate();
+        const today = makeDateKey(new Date());
+
+        let html = WEEKDAYS.map(day => `<div class="weekday">${day}</div>`).join("");
+
+        for (let i = 0; i < offset; i++) {
+          html += '<div class="day empty"></div>';
+        }
+
+        for (let day = 1; day <= days; day++) {
+          const key = `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
+          let detail = "";
+
+          if (mode === "work") {
+            const entries = data.workouts[key] || [];
+            if (entries.length) {
+              detail = `<small>${entries.map(escapeHtml).join(", ")}</small>`;
+            }
+          } else {
+            const entry = data.meds[key];
+
+            if (entry?.status === "taken") {
+              detail = `<small>Принято: ${entry.count} таб.</small>`;
+            } else if (entry?.status === "missed") {
+              detail = '<small class="missed">Пропущено</small>';
+            }
+          }
+
+          const classes = [
+            "day",
+            key === today ? "today" : "",
+            mode === "med" && key === selectedMedDay ? "selected" : ""
+          ].filter(Boolean).join(" ");
+
+          html += `<button type="button" class="${classes}" data-day="${key}">${day}${detail}</button>`;
+        }
+
+        element.innerHTML = html;
+
+        if (mode === "med") {
+          element.querySelectorAll("[data-day]").forEach(button => {
+            button.addEventListener("click", () => {
+              selectedMedDay = button.dataset.day;
+              renderMedCalendar();
+              updateMedEditor();
+            });
+          });
+        }
+      }
+
+      function renderWorkCalendar() {
+        $("#workMonth").textContent = new Intl.DateTimeFormat("ru-RU", {
+          month: "long",
+          year: "numeric"
+        }).format(workMonth);
+
+        drawCalendar($("#workCalendar"), workMonth, "work");
+      }
+
+      function renderMedCalendar() {
+        $("#medMonth").textContent = new Intl.DateTimeFormat("ru-RU", {
+          month: "long",
+          year: "numeric"
+        }).format(medMonth);
+
+        drawCalendar($("#medCalendar"), medMonth, "med");
+
+        const entries = Object.values(data.meds);
+        const taken = entries.filter(entry => entry.status === "taken").length;
+        const missed = entries.filter(entry => entry.status === "missed").length;
+
+        $("#medSummary").textContent =
+          `Записей: ${entries.length} · принято: ${taken} · пропущено: ${missed}`;
+      }
+
+      function updateMedEditor() {
+        const date = new Date(`${selectedMedDay}T12:00:00`);
+        $("#selectedDate").textContent =
+          `Запись за ${date.toLocaleDateString("ru-RU")}`;
+
+        const entry = data.meds[selectedMedDay];
+        $("#pillControls").classList.toggle("hidden", entry?.status !== "taken");
+
+        if (entry?.status === "taken") {
+          $("#pillCount").value = String(entry.count);
+        }
+      }
+
+      function refreshAll() {
+        refreshStats();
+        updateCooldowns();
+        renderWorkCalendar();
+        renderMedCalendar();
+        updateMedEditor();
+      }
+
+      function makeDecorations() {
+        const colors = ["#ff5470", "#ffd84d", "#64f28e", "#55cfff", "#c981ff"];
+
+        $("#garland").innerHTML = Array.from({ length: 30 }, (_, i) =>
+          `<span class="bulb" style="
+            --bulb:${colors[i % colors.length]};
+            --delay:${(i % 8) * .14}s"></span>`
+        ).join("");
+
+        const decorations = [];
+
+        for (let i = 0; i < 18; i++) {
+          const isGift = i % 6 === 0;
+          const symbol = isGift ? ["🎁", "🎄", "⭐️"][i % 3] : "❄️";
+          const left = (i * 37 + 8) % 96;
+          const duration = 14 + (i % 6) * 2;
+          const delay = -(i * 1.7);
+
+          decorations.push(`
+            <span class="falling-decor ${isGift ? "flying-gift" : "snowflake"}"
+              style="left:${left}%;animation-duration:${duration}s;animation-delay:${delay}s">
+              ${symbol}
+            </span>
+          `);
+        }
+
+        $("#fallingDecor").innerHTML = decorations.join("");
+      }
+
+      function addCursorSnow(event) {
+        if (event.pointerType === "touch") return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const now = performance.now();
+        if (now - lastSnowTime < 55) return;
+        lastSnowTime = now;
+
+        const container = $("#cursorSnowContainer");
+        const flake = document.createElement("span");
+        const symbols = ["❄️", "❅", "❆"];
+        const drift = `${Math.round(Math.random() * 36 - 18)}px`;
+
+        flake.className = "cursor-snow";
+        flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        flake.style.left = `${event.clientX}px`;
+        flake.style.top = `${event.clientY}px`;
+        flake.style.setProperty("--size", `${10 + Math.random() * 9}px`);
+        flake.style.setProperty("--drift", drift);
+
+        container.appendChild(flake);
+        snowCount++;
+
+        flake.addEventListener("animationend", () => {
+          flake.remove();
+          snowCount--;
+        }, { once: true });
+
+        // Страховка от накопления элементов на очень быстрых устройствах.
+        if (snowCount > 28 && container.firstElementChild) {
+          container.firstElementChild.remove();
+          snowCount--;
+        }
+      }
+
+      $("#authForm").addEventListener("submit", submitAuth);
+      $("#switchAuth").addEventListener("click", () => setAuthMode(!registerMode));
+      $("#logoutButton").addEventListener("click", logout);
+      document.addEventListener("pointermove", addCursorSnow, { passive: true });
+
+      $("#themeButton").addEventListener("click", () => {
+        data.theme = data.theme === "night" ? "day" : "night";
+        saveData();
+        applyTheme();
+      });
+
+      $$(".tab").forEach(button => {
+        button.addEventListener("click", () => showView(button.dataset.view));
+      });
+
+      $$("[data-go]").forEach(button => {
+        button.addEventListener("click", () => showView(button.dataset.go));
+      });
+
+      $$(".exercise").forEach(button => {
+        button.addEventListener("click", () => {
+          const kind = button.dataset.kind;
+          if ((data.cooldowns[kind] || 0) > Date.now()) return;
+
+          const workoutMap = {
+            "Низ": ["Ноги"],
+            "Верх": ["Спина", "Руки"],
+            "Арм": ["Арм"]
+          };
+
+          const today = makeDateKey(new Date());
+          data.workouts[today] ||= [];
+          data.workouts[today].push(...workoutMap[kind]);
+          data.xp += 20;
+          data.cooldowns[kind] = Date.now() + 24 * 60 * 60 * 1000;
+
+          saveData();
+          refreshStats();
+          updateCooldowns();
+          renderWorkCalendar();
+        });
+      });
+
+      $("#profileForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        EXERCISES.forEach((_, index) => {
+          const value = $(`[data-lift="${index}"]`).value;
+          data.lifts[index] = value === "" ? "" : Number(value);
+        });
+
+        saveData();
+        $("#profileMessage").textContent = "Результаты сохранены.";
+      });
+
+      $("#workPrev").addEventListener("click", () => {
+        workMonth.setMonth(workMonth.getMonth() - 1);
+        renderWorkCalendar();
+      });
+
+      $("#workNext").addEventListener("click", () => {
+        workMonth.setMonth(workMonth.getMonth() + 1);
+        renderWorkCalendar();
+      });
+
+      $("#medPrev").addEventListener("click", () => {
+        medMonth.setMonth(medMonth.getMonth() - 1);
+        renderMedCalendar();
+      });
+
+      $("#medNext").addEventListener("click", () => {
+        medMonth.setMonth(medMonth.getMonth() + 1);
+        renderMedCalendar();
+      });
+
+      $("#takenButton").addEventListener("click", () => {
+        const entry = data.meds[selectedMedDay];
+        $("#pillControls").classList.remove("hidden");
+        $("#pillCount").value = String(entry?.status === "taken" ? entry.count : 1);
+      });
+
+      $("#savePills").addEventListener("click", () => {
+        const count = Math.max(1, Math.min(4, Number($("#pillCount").value)));
+        data.meds[selectedMedDay] = { status: "taken", count };
+        saveData();
+        renderMedCalendar();
+        updateMedEditor();
+      });
+
+      $("#missedButton").addEventListener("click", () => {
+        data.meds[selectedMedDay] = { status: "missed" };
+        saveData();
+        renderMedCalendar();
+        updateMedEditor();
+      });
+
+      $("#clearMedButton").addEventListener("click", () => {
+        delete data.meds[selectedMedDay];
+        saveData();
+        renderMedCalendar();
+        updateMedEditor();
+      });
+
+      // Звук ветра включается только после нажатия на кнопку.
+      let audioContext = null;
+      let windSource = null;
+
+      $("#windButton").addEventListener("click", async () => {
+        if (windSource) {
+          try { windSource.stop(); } catch {}
+          windSource = null;
+          $("#windButton").textContent = "🌬 Ветер: выкл.";
+          return;
+        }
+
+        try {
+          audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+          await audioContext.resume();
+
+          const length = audioContext.sampleRate * 3;
+          const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+          const channel = buffer.getChannelData(0);
+
+          for (let i = 0; i < length; i++) {
+            channel[i] = Math.random() * 2 - 1;
+          }
+
+          const source = audioContext.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+
+          const filter = audioContext.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 380;
+
+          const volume = audioContext.createGain();
+          volume.gain.value = .05;
+
+          source.connect(filter);
+          filter.connect(volume);
+          volume.connect(audioContext.destination);
+          source.start();
+
+          windSource = source;
+          $("#windButton").textContent = "🌬 Ветер: вкл.";
+        } catch {
+          alert("Браузер не смог включить звук ветра.");
+        }
+      });
+
+      makeDecorations();
+
+      try {
+        const remembered = localStorage.getItem(ACTIVE_USER_KEY);
+        const account = remembered
+          ? getUsers()[remembered.toLowerCase()]
+          : null;
+
+        if (account) {
+          openApp(account.username);
+        } else {
+          localStorage.removeItem(ACTIVE_USER_KEY);
+          setAuthMode(true);
+        }
+      } catch (error) {
+        $("#authMessage").textContent =
+          "Не удалось восстановить аккаунт. Проверь настройки браузера и обнови страницу.";
+        console.error(error);
+      }
+
+      setInterval(() => {
+        if (data) updateCooldowns();
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>
